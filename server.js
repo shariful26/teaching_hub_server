@@ -8,9 +8,6 @@ const connectDB = require('./config/db');
 // Load environment variables
 dotenv.config();
 
-// Connect to Database
-connectDB();
-
 const app = express();
 
 // Body parser middleware
@@ -20,20 +17,38 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // Enable CORS
 app.use(cors());
 
+// Middleware to ensure DB is connected before processing requests
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error("DB connection error:", err.message);
+  }
+  next();
+});
+
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(__dirname, 'uploads');
 const videosDir = path.join(uploadsDir, 'videos');
 const thumbnailsDir = path.join(uploadsDir, 'thumbnails');
 
-[uploadsDir, videosDir, thumbnailsDir].forEach(dir => {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-    console.log(`Created directory: ${dir}`);
-  }
-});
+try {
+  [uploadsDir, videosDir, thumbnailsDir].forEach(dir => {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  });
+} catch (error) {
+  console.warn("⚠️ Warning: Running on read-only filesystem (Vercel serverless)");
+}
 
 // Serve static files from uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Root route
+app.get('/', (req, res) => {
+  res.status(200).json({ status: 'TeachingHub API Server is live', health: '/api/health' });
+});
 
 // Health Check route
 app.get('/api/health', (req, res) => {
@@ -62,15 +77,18 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
+// Only listen locally, NOT on Vercel serverless environment
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`🚀 TeachingHub Server running on port ${PORT}`);
+    console.log(`📁 Uploads directory: ${uploadsDir}`);
+  });
+}
 
-const server = app.listen(PORT, () => {
-  console.log(`🚀 TeachingHub Server running on port ${PORT}`);
-  console.log(`📁 Uploads directory: ${uploadsDir}`);
-});
-
-// Handle unhandled promise rejections
+// Handle unhandled promise rejections without crashing serverless process
 process.on('unhandledRejection', (err, promise) => {
   console.log(`Unhandled Rejection Error: ${err.message}`);
-  server.close(() => process.exit(1));
 });
+
+module.exports = app;

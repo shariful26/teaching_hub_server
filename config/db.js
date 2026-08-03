@@ -1,17 +1,24 @@
 const mongoose = require('mongoose');
 
+let isConnected = false;
+
 const connectDB = async () => {
+  if (isConnected || mongoose.connection.readyState >= 1) {
+    isConnected = true;
+    return;
+  }
+
   try {
-    // Configure mongoose to timeout quickly if database is down (default is 30s, we set to 2.5s)
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/teaching_hub', {
-      serverSelectionTimeoutMS: 2500
+    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/teaching_hub';
+    const conn = await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 5000
     });
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    isConnected = true;
     global.useMockDB = false;
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.log(`\n⚠️  MongoDB connection refused at ${process.env.MONGO_URI || 'mongodb://localhost:27017/teaching_hub'}`);
-    console.log(`⚠️  SYSTEM WILL RUN IN LOCAL IN-MEMORY MOCK DATABASE MODE.`);
-    console.log(`⚠️  You can fully register accounts, create courses, upload videos, and complete exams.\n`);
+    console.log(`\n⚠️  MongoDB connection error: ${error.message}`);
+    console.log(`⚠️  SYSTEM WILL RUN IN LOCAL IN-MEMORY MOCK DATABASE MODE.\n`);
     global.useMockDB = true;
   }
 };
