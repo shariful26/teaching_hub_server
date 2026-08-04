@@ -62,6 +62,7 @@ app.use('/api/exams', require('./routes/exams'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/upload', require('./routes/upload'));
 app.use('/api/matches', require('./routes/matches'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Standard 404 Route
 app.use((req, res, next) => {

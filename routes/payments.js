@@ -16,8 +16,9 @@ router.post('/', protect, authorize('student'), async (req, res) => {
       return res.status(400).json({ success: false, message: 'Course, payment method, and Transaction ID are required' });
     }
 
-    if (!['bkash', 'nagad', 'rocket', 'stripe', 'paypal', 'applepay', 'googlepay'].includes(method)) {
-      return res.status(400).json({ success: false, message: 'Payment method must be bkash, nagad, rocket, stripe, paypal, applepay, or googlepay' });
+    const validMethods = ['bkash', 'nagad', 'rocket', 'stripe', 'paypal', 'razorpay', 'mollie', 'flutterwave', 'paystack', 'applepay', 'googlepay'];
+    if (!validMethods.includes(method)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment method' });
     }
 
     const course = await Course.findById(courseId);
@@ -46,7 +47,7 @@ router.post('/', protect, authorize('student'), async (req, res) => {
       return res.status(400).json({ success: false, message: 'You already have a pending or verified payment for this course' });
     }
 
-    const isAutoApprove = ['stripe', 'paypal', 'applepay', 'googlepay'].includes(method);
+    const isAutoApprove = ['stripe', 'paypal', 'razorpay', 'mollie', 'flutterwave', 'paystack', 'applepay', 'googlepay'].includes(method);
 
     // Create payment record
     const payment = await Payment.create({

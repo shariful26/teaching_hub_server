@@ -19,7 +19,7 @@ const PaymentSchema = new mongoose.Schema({
   },
   method: {
     type: String,
-    enum: ['bkash', 'nagad', 'rocket', 'stripe', 'paypal', 'applepay', 'googlepay'],
+    enum: ['bkash', 'nagad', 'rocket', 'stripe', 'paypal', 'razorpay', 'mollie', 'flutterwave', 'paystack', 'applepay', 'googlepay'],
     required: true
   },
   transactionId: {

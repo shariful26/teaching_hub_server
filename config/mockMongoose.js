@@ -14,8 +14,25 @@ const mockDbStore = {
 const seedMockUsers = async () => {
   const salt = await bcrypt.genSalt(10);
   const passHash = await bcrypt.hash('password123', salt);
+  const adminPassHash = await bcrypt.hash('admin123password', salt);
   
   const mockStudents = [
+    {
+      _id: 'usr_superadmin',
+      name: 'Super Admin',
+      email: 'admin@teachinghub.com',
+      password: adminPassHash,
+      role: 'admin',
+      createdAt: new Date()
+    },
+    {
+      _id: 'usr_farhana',
+      name: 'Farhana Begum',
+      email: 'farhana@example.com',
+      password: passHash,
+      role: 'teacher',
+      createdAt: new Date()
+    },
     {
       _id: 'usr_sarah123',
       name: 'Sarah Jenkins',

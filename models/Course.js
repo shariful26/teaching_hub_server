@@ -42,6 +42,10 @@ const CourseSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  discountPrice: {
+    type: Number,
+    default: 0
+  },
   bkashNumber: {
     type: String,
     default: ''
